@@ -6,7 +6,7 @@
 use std::collections::HashMap;
 
 /// Server type
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub enum ServerType {
     /// Web server
     Web,
@@ -27,7 +27,7 @@ pub enum ServerType {
 }
 
 /// Server state
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub enum ServerState {
     /// Starting
     Starting,
@@ -44,7 +44,7 @@ pub enum ServerState {
 }
 
 /// Resource allocation
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ResourceAllocation {
     /// CPU cores
     pub cpu_cores: u32,
@@ -59,7 +59,7 @@ pub struct ResourceAllocation {
 }
 
 /// Server metrics
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ServerMetrics {
     /// CPU usage percentage
     pub cpu_usage: f64,
@@ -82,7 +82,7 @@ pub struct ServerMetrics {
 }
 
 /// Adaptive server
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct AdaptiveServer {
     /// Server ID
     pub id: String,
@@ -105,7 +105,7 @@ pub struct AdaptiveServer {
 }
 
 /// Target metrics
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct TargetMetrics {
     /// Target CPU usage
     pub cpu_usage: f64,
@@ -118,7 +118,7 @@ pub struct TargetMetrics {
 }
 
 /// Adaptation rule
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct AdaptationRule {
     /// Rule ID
     pub id: String,
@@ -135,7 +135,7 @@ pub struct AdaptationRule {
 }
 
 /// Adaptation condition
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub enum AdaptationCondition {
     /// CPU usage above threshold
     CpuAbove(f64),
@@ -156,7 +156,7 @@ pub enum AdaptationCondition {
 }
 
 /// Adaptation action
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub enum AdaptationAction {
     /// Scale up resources
     ScaleUp,
@@ -179,7 +179,7 @@ pub enum AdaptationAction {
 }
 
 /// Adaptive server manager
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct AdaptiveServerManager {
     /// Servers
     pub servers: HashMap<String, AdaptiveServer>,
@@ -190,7 +190,7 @@ pub struct AdaptiveServerManager {
 }
 
 /// Load balancer
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct LoadBalancer {
     /// Load balancing algorithm
     pub algorithm: LoadBalancingAlgorithm,
@@ -203,7 +203,7 @@ pub struct LoadBalancer {
 }
 
 /// Load balancing algorithm
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub enum LoadBalancingAlgorithm {
     /// Round robin
     RoundRobin,
@@ -220,7 +220,7 @@ pub enum LoadBalancingAlgorithm {
 }
 
 /// Server manager statistics
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct ServerManagerStatistics {
     /// Total servers
     pub total_servers: u64,
@@ -256,7 +256,7 @@ impl AdaptiveServerManager {
     pub fn new() -> Self {
         Self::default()
     }
-    
+
     /// Initialize with default servers
     pub fn initialize(&mut self) {
         // Add default adaptation rules
@@ -294,7 +294,7 @@ impl AdaptiveServerManager {
                 enabled: true,
             },
         ];
-        
+
         // Add sample servers
         for i in 0..3 {
             let server = AdaptiveServer {
@@ -332,15 +332,15 @@ impl AdaptiveServerManager {
                 adaptation_rules: default_rules.clone(),
                 last_adaptation: 0,
             };
-            
+
             let server_id = server.id.clone();
             self.servers.insert(server_id.clone(), server);
             self.load_balancer.healthy_servers.push(server_id);
         }
-        
+
         self.update_statistics();
     }
-    
+
     /// Add server
     pub fn add_server(&mut self, server: AdaptiveServer) -> String {
         let id = server.id.clone();
@@ -348,47 +348,53 @@ impl AdaptiveServerManager {
         self.update_statistics();
         id
     }
-    
+
     /// Remove server
     pub fn remove_server(&mut self, server_id: &str) -> bool {
         if self.servers.remove(server_id).is_some() {
-            self.load_balancer.healthy_servers.retain(|s| s != server_id);
-            self.load_balancer.unhealthy_servers.retain(|s| s != server_id);
+            self.load_balancer
+                .healthy_servers
+                .retain(|s| s != server_id);
+            self.load_balancer
+                .unhealthy_servers
+                .retain(|s| s != server_id);
             self.update_statistics();
             return true;
         }
         false
     }
-    
+
     /// Get server
     pub fn get_server(&self, server_id: &str) -> Option<&AdaptiveServer> {
         self.servers.get(server_id)
     }
-    
+
     /// Get server mutably
     pub fn get_server_mut(&mut self, server_id: &str) -> Option<&mut AdaptiveServer> {
         self.servers.get_mut(server_id)
     }
-    
+
     /// Get all servers
     pub fn get_all_servers(&self) -> Vec<&AdaptiveServer> {
         self.servers.values().collect()
     }
-    
+
     /// Get servers by type
     pub fn get_servers_by_type(&self, server_type: &ServerType) -> Vec<&AdaptiveServer> {
-        self.servers.values()
+        self.servers
+            .values()
             .filter(|s| s.server_type == *server_type)
             .collect()
     }
-    
+
     /// Get servers by state
     pub fn get_servers_by_state(&self, state: &ServerState) -> Vec<&AdaptiveServer> {
-        self.servers.values()
+        self.servers
+            .values()
             .filter(|s| s.state == *state)
             .collect()
     }
-    
+
     /// Update server metrics
     pub fn update_server_metrics(&mut self, server_id: &str, metrics: ServerMetrics) -> bool {
         if let Some(server) = self.servers.get_mut(server_id) {
@@ -397,7 +403,7 @@ impl AdaptiveServerManager {
         }
         false
     }
-    
+
     /// Start server
     pub fn start_server(&mut self, server_id: &str) -> bool {
         if let Some(server) = self.servers.get_mut(server_id) {
@@ -410,7 +416,7 @@ impl AdaptiveServerManager {
         }
         false
     }
-    
+
     /// Stop server
     pub fn stop_server(&mut self, server_id: &str) -> bool {
         if let Some(server) = self.servers.get_mut(server_id) {
@@ -423,7 +429,7 @@ impl AdaptiveServerManager {
         }
         false
     }
-    
+
     /// Restart server
     pub fn restart_server(&mut self, server_id: &str) -> bool {
         if let Some(server) = self.servers.get_mut(server_id) {
@@ -439,7 +445,7 @@ impl AdaptiveServerManager {
         }
         false
     }
-    
+
     /// Scale server resources
     pub fn scale_server(&mut self, server_id: &str, cpu_cores: u32, memory_mb: u64) -> bool {
         if let Some(server) = self.servers.get_mut(server_id) {
@@ -454,69 +460,113 @@ impl AdaptiveServerManager {
         }
         false
     }
-    
+
     /// Check adaptation rules for server
     pub fn check_adaptation_rules(&mut self, server_id: &str) -> Vec<AdaptationAction> {
         let mut actions = vec![];
-        
+
         if let Some(server) = self.servers.get(server_id) {
             for rule in &server.adaptation_rules {
                 if !rule.enabled {
                     continue;
                 }
-                
+
                 let should_apply = match &rule.condition {
-                    AdaptationCondition::CpuAbove(threshold) => server.metrics.cpu_usage > *threshold,
-                    AdaptationCondition::CpuBelow(threshold) => server.metrics.cpu_usage < *threshold,
-                    AdaptationCondition::MemoryAbove(threshold) => server.metrics.memory_usage > *threshold,
-                    AdaptationCondition::MemoryBelow(threshold) => server.metrics.memory_usage < *threshold,
-                    AdaptationCondition::ResponseTimeAbove(threshold) => server.metrics.response_time > *threshold,
-                    AdaptationCondition::ErrorRateAbove(threshold) => server.metrics.error_rate > *threshold,
-                    AdaptationCondition::RequestRateAbove(threshold) => server.metrics.request_rate > *threshold,
+                    AdaptationCondition::CpuAbove(threshold) => {
+                        server.metrics.cpu_usage > *threshold
+                    }
+                    AdaptationCondition::CpuBelow(threshold) => {
+                        server.metrics.cpu_usage < *threshold
+                    }
+                    AdaptationCondition::MemoryAbove(threshold) => {
+                        server.metrics.memory_usage > *threshold
+                    }
+                    AdaptationCondition::MemoryBelow(threshold) => {
+                        server.metrics.memory_usage < *threshold
+                    }
+                    AdaptationCondition::ResponseTimeAbove(threshold) => {
+                        server.metrics.response_time > *threshold
+                    }
+                    AdaptationCondition::ErrorRateAbove(threshold) => {
+                        server.metrics.error_rate > *threshold
+                    }
+                    AdaptationCondition::RequestRateAbove(threshold) => {
+                        server.metrics.request_rate > *threshold
+                    }
                     AdaptationCondition::Always => true,
                 };
-                
+
                 if should_apply {
                     actions.push(rule.action.clone());
                 }
             }
         }
-        
+
         // Sort by priority (lower number = higher priority)
         actions.sort_by(|a, b| {
-            let priority_a = self.servers.get(server_id)
-                .and_then(|s| s.adaptation_rules.iter()
-                    .find(|r| r.action == *a)
-                    .map(|r| r.priority))
+            let priority_a = self
+                .servers
+                .get(server_id)
+                .and_then(|s| {
+                    s.adaptation_rules
+                        .iter()
+                        .find(|r| r.action == *a)
+                        .map(|r| r.priority)
+                })
                 .unwrap_or(u32::MAX);
-            let priority_b = self.servers.get(server_id)
-                .and_then(|s| s.adaptation_rules.iter()
-                    .find(|r| r.action == *b)
-                    .map(|r| r.priority))
+            let priority_b = self
+                .servers
+                .get(server_id)
+                .and_then(|s| {
+                    s.adaptation_rules
+                        .iter()
+                        .find(|r| r.action == *b)
+                        .map(|r| r.priority)
+                })
                 .unwrap_or(u32::MAX);
             priority_a.cmp(&priority_b)
         });
-        
+
         actions
     }
-    
+
     /// Apply adaptation actions
-    pub fn apply_adaptation_actions(&mut self, server_id: &str, actions: Vec<AdaptationAction>) -> bool {
+    pub fn apply_adaptation_actions(
+        &mut self,
+        server_id: &str,
+        actions: Vec<AdaptationAction>,
+    ) -> bool {
         let mut applied = false;
-        
+
         for action in actions {
             match action {
                 AdaptationAction::ScaleUp => {
-                    if self.scale_server(server_id, 
-                        self.servers.get(server_id).map(|s| s.resources.cpu_cores * 2).unwrap_or(8),
-                        self.servers.get(server_id).map(|s| s.resources.memory_mb * 2).unwrap_or(16384)) {
+                    if self.scale_server(
+                        server_id,
+                        self.servers
+                            .get(server_id)
+                            .map(|s| s.resources.cpu_cores * 2)
+                            .unwrap_or(8),
+                        self.servers
+                            .get(server_id)
+                            .map(|s| s.resources.memory_mb * 2)
+                            .unwrap_or(16384),
+                    ) {
                         applied = true;
                     }
                 }
                 AdaptationAction::ScaleDown => {
-                    if self.scale_server(server_id,
-                        self.servers.get(server_id).map(|s| s.resources.cpu_cores / 2).unwrap_or(2),
-                        self.servers.get(server_id).map(|s| s.resources.memory_mb / 2).unwrap_or(4096)) {
+                    if self.scale_server(
+                        server_id,
+                        self.servers
+                            .get(server_id)
+                            .map(|s| s.resources.cpu_cores / 2)
+                            .unwrap_or(2),
+                        self.servers
+                            .get(server_id)
+                            .map(|s| s.resources.memory_mb / 2)
+                            .unwrap_or(4096),
+                    ) {
                         applied = true;
                     }
                 }
@@ -542,35 +592,37 @@ impl AdaptiveServerManager {
                 _ => {}
             }
         }
-        
+
         applied
     }
-    
+
     /// Perform health check
     pub fn perform_health_check(&mut self) -> Vec<String> {
         let mut unhealthy = vec![];
-        
+
         for (server_id, server) in &self.servers {
             // Check if server is responding
-            let is_healthy = server.state == ServerState::Running && 
-                           server.metrics.error_rate < 10.0 &&
-                           server.metrics.response_time < 1000.0;
-            
+            let is_healthy = server.state == ServerState::Running
+                && server.metrics.error_rate < 10.0
+                && server.metrics.response_time < 1000.0;
+
             if !is_healthy {
                 unhealthy.push(server_id.clone());
             }
         }
-        
+
         // Update load balancer
         self.load_balancer.unhealthy_servers = unhealthy.clone();
-        self.load_balancer.healthy_servers = self.servers.keys()
+        self.load_balancer.healthy_servers = self
+            .servers
+            .keys()
             .filter(|id| !unhealthy.contains(id))
             .cloned()
             .collect();
-        
+
         unhealthy
     }
-    
+
     /// Get next server from load balancer
     pub fn get_next_server(&mut self) -> Option<String> {
         match self.load_balancer.algorithm {
@@ -580,16 +632,25 @@ impl AdaptiveServerManager {
             }
             LoadBalancingAlgorithm::LeastConnections => {
                 // Return server with least active connections
-                self.load_balancer.healthy_servers.iter()
+                self.load_balancer
+                    .healthy_servers
+                    .iter()
                     .filter_map(|id| self.servers.get(id))
                     .min_by_key(|s| s.metrics.active_connections)
                     .map(|s| s.id.clone())
             }
             LoadBalancingAlgorithm::LeastResponseTime => {
                 // Return server with least response time
-                self.load_balancer.healthy_servers.iter()
+                self.load_balancer
+                    .healthy_servers
+                    .iter()
                     .filter_map(|id| self.servers.get(id))
-                    .min_by(|a, b| a.metrics.response_time.partial_cmp(&b.metrics.response_time).unwrap())
+                    .min_by(|a, b| {
+                        a.metrics
+                            .response_time
+                            .partial_cmp(&b.metrics.response_time)
+                            .unwrap()
+                    })
                     .map(|s| s.id.clone())
             }
             LoadBalancingAlgorithm::Random => {
@@ -600,7 +661,8 @@ impl AdaptiveServerManager {
                     let index = (std::time::SystemTime::now()
                         .duration_since(std::time::UNIX_EPOCH)
                         .unwrap()
-                        .as_secs() as usize) % self.load_balancer.healthy_servers.len();
+                        .as_secs() as usize)
+                        % self.load_balancer.healthy_servers.len();
                     Some(self.load_balancer.healthy_servers[index].clone())
                 }
             }
@@ -610,26 +672,32 @@ impl AdaptiveServerManager {
             }
         }
     }
-    
+
     /// Update statistics
     fn update_statistics(&mut self) {
         self.stats.total_servers = self.servers.len() as u64;
-        self.stats.running_servers = self.servers.values()
+        self.stats.running_servers = self
+            .servers
+            .values()
             .filter(|s| s.state == ServerState::Running)
             .count() as u64;
-        self.stats.stopped_servers = self.servers.values()
+        self.stats.stopped_servers = self
+            .servers
+            .values()
             .filter(|s| s.state == ServerState::Stopped)
             .count() as u64;
-        self.stats.failed_servers = self.servers.values()
+        self.stats.failed_servers = self
+            .servers
+            .values()
             .filter(|s| s.state == ServerState::Failed)
             .count() as u64;
     }
-    
+
     /// Get server manager statistics
     pub fn get_statistics(&self) -> &ServerManagerStatistics {
         &self.stats
     }
-    
+
     /// Export server data
     pub fn export_data(&self) -> ServerExport {
         ServerExport {
@@ -637,7 +705,7 @@ impl AdaptiveServerManager {
             load_balancer: self.load_balancer.clone(),
         }
     }
-    
+
     /// Import server data
     pub fn import_data(&mut self, export: ServerExport) {
         self.servers.clear();
@@ -647,10 +715,33 @@ impl AdaptiveServerManager {
         self.load_balancer = export.load_balancer;
         self.update_statistics();
     }
+
+    /// Persist servers and load-balancer state as JSON.
+    pub fn save_to(&self, path: &std::path::Path) -> Result<(), String> {
+        let export = self.export_data();
+        let json = serde_json::to_string_pretty(&export).map_err(|e| e.to_string())?;
+        if let Some(parent) = path.parent() {
+            std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+        }
+        std::fs::write(path, json).map_err(|e| e.to_string())
+    }
+
+    /// Load persisted state; missing file yields an empty manager.
+    pub fn load_from(path: &std::path::Path) -> Result<Self, String> {
+        let text = match std::fs::read_to_string(path) {
+            Ok(t) => t,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Self::default()),
+            Err(e) => return Err(e.to_string()),
+        };
+        let export: ServerExport = serde_json::from_str(&text).map_err(|e| e.to_string())?;
+        let mut manager = Self::default();
+        manager.import_data(export);
+        Ok(manager)
+    }
 }
 
 /// Server export data
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ServerExport {
     /// Servers
     pub servers: Vec<AdaptiveServer>,
@@ -661,10 +752,10 @@ pub struct ServerExport {
 #[cfg(test)]
 mod tests {
     use super::*;
-    
+
     #[test]
     fn test_server_type() {
-        let types = vec![
+        let types = [
             ServerType::Web,
             ServerType::Application,
             ServerType::Database,
@@ -676,10 +767,10 @@ mod tests {
         ];
         assert_eq!(types.len(), 8);
     }
-    
+
     #[test]
     fn test_server_state() {
-        let states = vec![
+        let states = [
             ServerState::Starting,
             ServerState::Running,
             ServerState::Stopping,
@@ -689,10 +780,10 @@ mod tests {
         ];
         assert_eq!(states.len(), 6);
     }
-    
+
     #[test]
     fn test_adaptation_condition() {
-        let conditions = vec![
+        let conditions = [
             AdaptationCondition::CpuAbove(80.0),
             AdaptationCondition::CpuBelow(20.0),
             AdaptationCondition::MemoryAbove(85.0),
@@ -704,7 +795,7 @@ mod tests {
         ];
         assert_eq!(conditions.len(), 8);
     }
-    
+
     #[test]
     fn test_adaptation_action() {
         let actions = vec![
@@ -720,10 +811,10 @@ mod tests {
         ];
         assert_eq!(actions.len(), 9);
     }
-    
+
     #[test]
     fn test_load_balancing_algorithm() {
-        let algorithms = vec![
+        let algorithms = [
             LoadBalancingAlgorithm::RoundRobin,
             LoadBalancingAlgorithm::LeastConnections,
             LoadBalancingAlgorithm::LeastResponseTime,
@@ -733,27 +824,27 @@ mod tests {
         ];
         assert_eq!(algorithms.len(), 6);
     }
-    
+
     #[test]
     fn test_manager_creation() {
         let manager = AdaptiveServerManager::new();
         assert_eq!(manager.get_statistics().total_servers, 0);
     }
-    
+
     #[test]
     fn test_initialize() {
         let mut manager = AdaptiveServerManager::new();
         manager.initialize();
-        
+
         assert_eq!(manager.get_statistics().total_servers, 3);
         assert_eq!(manager.get_statistics().running_servers, 3);
         assert!(!manager.load_balancer.healthy_servers.is_empty());
     }
-    
+
     #[test]
     fn test_add_server() {
         let mut manager = AdaptiveServerManager::new();
-        
+
         let server = AdaptiveServer {
             id: "test-server".into(),
             name: "Test Server".into(),
@@ -786,135 +877,150 @@ mod tests {
             adaptation_rules: vec![],
             last_adaptation: 0,
         };
-        
+
         manager.add_server(server);
         assert!(manager.get_server("test-server").is_some());
         assert_eq!(manager.get_statistics().total_servers, 1);
     }
-    
+
     #[test]
     fn test_start_stop_server() {
         let mut manager = AdaptiveServerManager::new();
         manager.initialize();
-        
+
         // Stop a server
         assert!(manager.stop_server("server-1"));
-        assert_eq!(manager.get_server("server-1").unwrap().state, ServerState::Stopped);
-        
+        assert_eq!(
+            manager.get_server("server-1").unwrap().state,
+            ServerState::Stopped
+        );
+
         // Start it again
         assert!(manager.start_server("server-1"));
-        assert_eq!(manager.get_server("server-1").unwrap().state, ServerState::Running);
+        assert_eq!(
+            manager.get_server("server-1").unwrap().state,
+            ServerState::Running
+        );
     }
-    
+
     #[test]
     fn test_scale_server() {
         let mut manager = AdaptiveServerManager::new();
         manager.initialize();
-        
+
         assert!(manager.scale_server("server-1", 8, 16384));
-        
+
         let server = manager.get_server("server-1").unwrap();
         assert_eq!(server.resources.cpu_cores, 8);
         assert_eq!(server.resources.memory_mb, 16384);
     }
-    
+
     #[test]
     fn test_check_adaptation_rules() {
         let mut manager = AdaptiveServerManager::new();
         manager.initialize();
-        
+
         // Set high CPU usage to trigger scale up rule
-        manager.update_server_metrics("server-1", ServerMetrics {
-            cpu_usage: 90.0,
-            memory_usage: 60.0,
-            disk_usage: 30.0,
-            network_usage: 25.0,
-            request_rate: 100.0,
-            response_time: 150.0,
-            error_rate: 0.5,
-            active_connections: 50,
-            timestamp: 0,
-        });
-        
+        manager.update_server_metrics(
+            "server-1",
+            ServerMetrics {
+                cpu_usage: 90.0,
+                memory_usage: 60.0,
+                disk_usage: 30.0,
+                network_usage: 25.0,
+                request_rate: 100.0,
+                response_time: 150.0,
+                error_rate: 0.5,
+                active_connections: 50,
+                timestamp: 0,
+            },
+        );
+
         let actions = manager.check_adaptation_rules("server-1");
         assert!(!actions.is_empty());
         assert!(actions.contains(&AdaptationAction::ScaleUp));
     }
-    
+
     #[test]
     fn test_apply_adaptation_actions() {
         let mut manager = AdaptiveServerManager::new();
         manager.initialize();
-        
+
         let actions = vec![AdaptationAction::ScaleUp];
         assert!(manager.apply_adaptation_actions("server-1", actions));
-        
+
         let server = manager.get_server("server-1").unwrap();
         assert_eq!(server.resources.cpu_cores, 8); // 4 * 2
         assert_eq!(server.resources.memory_mb, 16384); // 8192 * 2
     }
-    
+
     #[test]
     fn test_health_check() {
         let mut manager = AdaptiveServerManager::new();
         manager.initialize();
-        
+
         // Make one server unhealthy
-        manager.update_server_metrics("server-1", ServerMetrics {
-            cpu_usage: 90.0,
-            memory_usage: 95.0, // High memory
-            disk_usage: 30.0,
-            network_usage: 25.0,
-            request_rate: 100.0,
-            response_time: 2000.0, // High response time
-            error_rate: 15.0, // High error rate
-            active_connections: 50,
-            timestamp: 0,
-        });
-        
+        manager.update_server_metrics(
+            "server-1",
+            ServerMetrics {
+                cpu_usage: 90.0,
+                memory_usage: 95.0, // High memory
+                disk_usage: 30.0,
+                network_usage: 25.0,
+                request_rate: 100.0,
+                response_time: 2000.0, // High response time
+                error_rate: 15.0,      // High error rate
+                active_connections: 50,
+                timestamp: 0,
+            },
+        );
+
         let unhealthy = manager.perform_health_check();
         assert!(unhealthy.contains(&"server-1".to_string()));
         assert!(!manager.load_balancer.unhealthy_servers.is_empty());
     }
-    
+
     #[test]
     fn test_get_next_server() {
         let mut manager = AdaptiveServerManager::new();
         manager.initialize();
-        
+
         let server = manager.get_next_server();
         assert!(server.is_some());
         assert!(manager.servers.contains_key(&server.unwrap()));
     }
-    
+
     #[test]
     fn test_get_servers_by_type() {
         let mut manager = AdaptiveServerManager::new();
         manager.initialize();
-        
+
         let web_servers = manager.get_servers_by_type(&ServerType::Web);
         assert_eq!(web_servers.len(), 3);
     }
-    
+
     #[test]
     fn test_get_servers_by_state() {
         let mut manager = AdaptiveServerManager::new();
         manager.initialize();
-        
+
         let running_servers = manager.get_servers_by_state(&ServerState::Running);
         assert_eq!(running_servers.len(), 3);
     }
-    
+
     #[test]
     fn test_export_import() {
         let mut manager = AdaptiveServerManager::new();
         manager.initialize();
-        
+
         let export = manager.export_data();
-        
+
         let mut manager2 = AdaptiveServerManager::new();
         manager2.import_data(export);
-        
-        assert_eq!(manager2.get_statistics().total_servers, manager.get_statistics().total_servers);
+
+        assert_eq!(
+            manager2.get_statistics().total_servers,
+            manager.get_statistics().total_servers
+        );
     }
 }
