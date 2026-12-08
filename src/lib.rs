@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 //! SigmaOS-adaptive-server — comprehensive adaptive server component.
 //!
 //! Provides adaptive server functionality for dynamic resource allocation,

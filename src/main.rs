@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 //! SigmaOS-adaptive-server — server fleet management CLI.
 //!
 //! Commands:
