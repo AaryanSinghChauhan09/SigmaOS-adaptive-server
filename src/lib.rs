@@ -320,7 +320,7 @@ impl AdaptiveServerManager {
                     active_connections: 50,
                     timestamp: std::time::SystemTime::now()
                         .duration_since(std::time::UNIX_EPOCH)
-                        .unwrap()
+                        .unwrap_or_default()
                         .as_secs(),
                 },
                 target_metrics: TargetMetrics {
@@ -437,7 +437,7 @@ impl AdaptiveServerManager {
             server.state = ServerState::Running;
             server.last_adaptation = std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
-                .unwrap()
+                .unwrap_or_default()
                 .as_secs();
             self.stats.total_adaptations += 1;
             self.update_statistics();
@@ -453,7 +453,7 @@ impl AdaptiveServerManager {
             server.resources.memory_mb = memory_mb;
             server.last_adaptation = std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
-                .unwrap()
+                .unwrap_or_default()
                 .as_secs();
             self.stats.total_adaptations += 1;
             return true;
@@ -649,7 +649,7 @@ impl AdaptiveServerManager {
                         a.metrics
                             .response_time
                             .partial_cmp(&b.metrics.response_time)
-                            .unwrap()
+                            .unwrap_or(std::cmp::Ordering::Equal)
                     })
                     .map(|s| s.id.clone())
             }
@@ -660,7 +660,7 @@ impl AdaptiveServerManager {
                 } else {
                     let index = (std::time::SystemTime::now()
                         .duration_since(std::time::UNIX_EPOCH)
-                        .unwrap()
+                        .unwrap_or_default()
                         .as_secs() as usize)
                         % self.load_balancer.healthy_servers.len();
                     Some(self.load_balancer.healthy_servers[index].clone())
