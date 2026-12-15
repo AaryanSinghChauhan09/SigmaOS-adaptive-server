@@ -25,18 +25,23 @@ fn fail(msg: impl std::fmt::Display) -> ExitCode {
     ExitCode::FAILURE
 }
 
-fn usage() -> ! {
-    eprintln!(
-        "usage: sigmaos-adaptive-server [--file PATH] <command>\n\
+const USAGE: &str = "usage: sigmaos-adaptive-server [--file PATH] <command>\n\
          \n\
          commands:\n\
          \x20 add <id> <name> <web|app|db|file|mail|proxy|lb|cache>\n\
          \x20 list\n\
          \x20 start|stop|restart <id>\n\
          \x20 health\n\
-         \x20 stats"
-    );
+         \x20 stats";
+
+fn usage() -> ! {
+    eprintln!("{USAGE}");
     std::process::exit(2);
+}
+
+fn help() -> ! {
+    println!("{USAGE}");
+    std::process::exit(0);
 }
 
 fn state_path(args: &[String]) -> Result<(PathBuf, Vec<String>), ExitCode> {
@@ -152,7 +157,7 @@ fn new_server(id: &str, name: &str, t: ServerType) -> AdaptiveServer {
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.iter().any(|a| a == "--help" || a == "-h") {
-        usage();
+        help();
     }
     let (path, rest) = match state_path(&args) {
         Ok(v) => v,
