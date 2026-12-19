@@ -1,6 +1,6 @@
 ---
 name: sigmaos-adaptive-server-maintenance
-description: Maintain SigmaOS-adaptive-server (system): Provides adaptive server functionality for dynamic resource allocation, load balancing, and performance optimization based on workload patterns.
+description: "Maintain SigmaOS-adaptive-server (system): Provides adaptive server functionality for dynamic resource allocation, load balancing, and performance optimization based on workload patterns."
 ---
 
 # SigmaOS-adaptive-server Maintenance & Parity Skill
