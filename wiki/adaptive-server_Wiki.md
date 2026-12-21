@@ -4,7 +4,7 @@ Provides adaptive server functionality for dynamic resource allocation, load bal
 
 ## Component contract
 
-- **Provides:** component
+- **Provides:** `sigmaos-adaptive-server`
 - **Depends on:** SigmaOS-system
 - **Maturity:** Implemented
 - **Language:** rust
