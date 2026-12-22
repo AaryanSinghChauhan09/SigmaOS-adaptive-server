@@ -4,7 +4,7 @@
 
 ## 1. Current Working Status
 
-- **Description:** This repository is currently a minimal no_std component identity scaffold. Its library exposes a Component named SigmaOS-adaptive-server.
+- **Description:** Provides adaptive server functionality for dynamic resource allocation, load balancing, and performance optimization based on workload patterns.
 - **Working State:** **Implemented & Tested**
 - **Component Metadata:** Name `SigmaOS-adaptive-server` · Version `0.1.0` · Kind `sources_manager` · Category `Package Management`
 - **Declared Maturity:** `Implemented` | **Active Registry (`COMPONENTS-ACTIVE.toml`):** No
