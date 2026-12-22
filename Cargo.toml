@@ -3,7 +3,7 @@ name = "sigmaos-adaptive-server"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "SigmaOS adaptive server component"
+description = "Provides adaptive server functionality for dynamic resource allocation, load balancing, and performance optimization based on workload patterns."
 
 [lib]
 name = "sigmaos_adaptive_server"
