@@ -4,6 +4,7 @@ tier = 2
 stability = "beta"
 language = "rust"
 description = "Provides adaptive server functionality for dynamic resource allocation, load balancing, and performance optimization based on workload patterns."
+license = "GPL-3.0-or-later"
 upstream = []
 
 [contract]
